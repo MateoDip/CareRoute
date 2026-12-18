@@ -80,10 +80,15 @@ test("panel del admin: asigna centro a una médica nueva y administra los centro
     await admin.getByLabel("Ubicación").fill("Calle de Prueba 123, Rosario");
     // Regla 7: al crear el centro se cargan sus camas libres de cada tipo, y no negativas.
     await admin.getByLabel("UTI").fill("-1");
+    // Coordenadas para el mapa (ADR 0013): la latitud va de -90 a 90.
+    await admin.getByLabel("Latitud").fill("200");
+    await admin.getByLabel("Longitud").fill("-60,65");
     await admin.getByRole("button", { name: "Crear centro" }).click();
     await expect(admin.getByText("No puede haber menos de cero camas")).toBeVisible();
+    await expect(admin.getByText("La latitud va de -90 a 90")).toBeVisible();
     await expect(admin.getByLabel("Nombre")).toHaveValue(CENTRO_NUEVO);
 
+    await admin.getByLabel("Latitud").fill("-32,95");
     await admin.getByLabel("UTI").fill("2");
     await admin.getByLabel("Sala común").fill("5");
     await admin.getByRole("button", { name: "Crear centro" }).click();
@@ -93,8 +98,10 @@ test("panel del admin: asigna centro a una médica nueva y administra los centro
     await expect(admin.getByText("UTI: 2 libres · UCO: 0 libres · Sala común: 5 libres · Guardia: 0 libres")).toBeVisible();
   });
 
-  await test.step("7. lo edita", async () => {
+  await test.step("7. lo edita: conserva las coordenadas cargadas", async () => {
     await admin.getByRole("link", { name: CENTRO_NUEVO, exact: true }).click();
+    await expect(admin.getByLabel("Latitud")).toHaveValue("-32.95");
+    await expect(admin.getByLabel("Longitud")).toHaveValue("-60.65");
     await admin.getByLabel("Nombre").fill(CENTRO_EDITADO);
     await admin.getByRole("button", { name: "Guardar cambios" }).click();
 

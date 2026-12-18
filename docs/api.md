@@ -30,7 +30,7 @@ endpoint público es `GET /auth/callback`, que es el que crea la sesión.
 | POST | `/api/solicitudes/:id/alta` | El paciente internado recibe el alta: su cama vuelve a quedar libre y queda "Alta del paciente" en la bitácora | spec §6, regla 7 | MEDICO_RECEPTOR del destino | 401 · 403 · 404 · 409 estado |
 | GET | `/api/solicitudes/:id/bitacora` | Historial de eventos del traslado | HU07 | Médico del origen o destino | 401 · 403 · 404 |
 | GET | `/api/centros` | Catálogo de centros con unidades y recursos | HU05 | Cualquier usuario logueado | 401 |
-| POST | `/api/centros` | Alta de un centro con sus camas libres de cada tipo (`camas`, opcional: si falta, todas en cero). Crea una unidad por tipo | spec §2, regla 7 | ADMIN | 400 · 401 · 403 |
+| POST | `/api/centros` | Alta de un centro con sus camas libres de cada tipo (`camas`, opcional: si falta, todas en cero) y sus coordenadas (`latitud`, `longitud`, opcionales). Crea una unidad por tipo | spec §2, regla 7 | ADMIN | 400 · 401 · 403 |
 | GET | `/api/centros/:id` | Ficha de un centro | spec §2 | Cualquier usuario logueado | 401 · 404 |
 | PATCH | `/api/centros/:id` | Edita nombre, complejidad o ubicación | spec §2 | ADMIN | 400 · 401 · 403 · 404 |
 | DELETE | `/api/centros/:id` | Baja de un centro (unidades y recursos en cascada) | spec §3 | ADMIN | 401 · 403 · 404 · 409 con usuarios o derivaciones |
@@ -260,6 +260,7 @@ indica quién agarra el error. Cada fila tiene su request en `docs/api.http`.
 | `POST /api/solicitudes/:id/cambio-de-unidad` | `tipo` fuera de `UTI`, `UCO`, `SALA_COMUN`, `GUARDIA` | 400 | Zod | "Datos inválidos" + `detalles` |
 | `POST /api/solicitudes/:id/alta` | El paciente no está internado: no llegó todavía o ya tiene el alta (regla 7) | 409 | regla / base | "Solo se le puede dar el alta a un paciente que llegó y sigue internado" + `estadoActual`. Dos altas simultáneas liberan una sola cama: la otra recibe 409 |
 | `POST /api/centros` | Camas negativas o no enteras en `camas` (regla 7) | 400 | Zod | "Datos inválidos" + `detalles` |
+| `POST /api/centros`, `PATCH /api/centros/:id` | `latitud` fuera de -90 a 90 o `longitud` fuera de -180 a 180 (ADR 0013) | 400 | Zod | "Datos inválidos" + `detalles`. `null` borra la coordenada |
 | `PATCH /api/unidades/:id` | Camas negativas (HU05) | 400 | Zod | "Datos inválidos" + `detalles` |
 | `DELETE /api/centros/:id` | El centro tiene usuarios o derivaciones (spec §3, `Restrict`) | 409 | regla | "No se puede dar de baja un centro con usuarios o derivaciones…" + `dependencias` |
 | `PATCH /api/usuarios/:id` | Un admin intenta quitarse el rol de admin a sí mismo | 409 | regla | "No podés quitarte el rol de administrador a vos mismo…" |

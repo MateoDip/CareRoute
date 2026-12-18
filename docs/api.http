@@ -453,6 +453,20 @@ Cookie: {{sesionReceptor}}
 
 { "camasDisponibles": 4 }
 
+### Crear con coordenadas, para el mapa del traslado (ADR 0013) → 201
+POST {{base}}/api/centros
+Content-Type: application/json
+Cookie: {{sesionAdmin}}
+
+{ "nombre": "Clínica con Mapa", "nivelComplejidad": "MEDIA", "ubicacion": "Calle Falsa 789", "latitud": -32.9442, "longitud": -60.6505 }
+
+### Latitud fuera de rango → 400
+POST {{base}}/api/centros
+Content-Type: application/json
+Cookie: {{sesionAdmin}}
+
+{ "nombre": "Clínica con Mapa", "nivelComplejidad": "MEDIA", "ubicacion": "Calle Falsa 789", "latitud": 200, "longitud": -60.6505 }
+
 ### Camas negativas → 400
 PATCH {{base}}/api/unidades/{{unidadUtiReceptor}}
 Content-Type: application/json

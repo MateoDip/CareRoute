@@ -17,7 +17,13 @@ type Props = {
   texto: string;
   textoPendiente: string;
   /** Al editar, los datos actuales del centro. Al dar de alta, vacío. */
-  inicial?: { nombre: string; nivelComplejidad: NivelComplejidad; ubicacion: string };
+  inicial?: {
+    nombre: string;
+    nivelComplejidad: NivelComplejidad;
+    ubicacion: string;
+    latitud: number | null;
+    longitud: number | null;
+  };
   /** En el alta se cargan también las camas libres de cada tipo (regla 7). */
   conCamas?: boolean;
 };
@@ -81,6 +87,37 @@ export function FormularioCentro({ accion, texto, textoPendiente, inicial, conCa
           />
         )}
       </Campo>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1 text-sm font-semibold">Coordenadas (para el mapa del traslado)</legend>
+        <p className="text-sm text-muted-foreground">
+          Opcionales. En grados decimales: en Google Maps, clic derecho sobre el centro y se copian.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo etiqueta="Latitud" ayuda="Ej. -32.9523" errores={estado.errores?.latitud}>
+            {(control) => (
+              <Input
+                {...control}
+                name="latitud"
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={estado.valores?.latitud ?? (inicial?.latitud ?? "").toString()}
+              />
+            )}
+          </Campo>
+          <Campo etiqueta="Longitud" ayuda="Ej. -60.6698" errores={estado.errores?.longitud}>
+            {(control) => (
+              <Input
+                {...control}
+                name="longitud"
+                inputMode="decimal"
+                autoComplete="off"
+                defaultValue={estado.valores?.longitud ?? (inicial?.longitud ?? "").toString()}
+              />
+            )}
+          </Campo>
+        </div>
+      </fieldset>
 
       {conCamas && <CamposCamas estado={estado} />}
 

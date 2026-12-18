@@ -81,12 +81,20 @@ test("flujo principal: del DNI del paciente a su alta en el centro de destino", 
     await expect(derivante.getByRole("radio", { name: /Clemente Álvarez/ })).toHaveCount(0);
   });
 
-  await test.step("4. elige el destino del ranking y espera la aprobación (HU04)", async () => {
+  await test.step("4. elige el destino del ranking, ve el recorrido y espera la aprobación (HU04)", async () => {
     await derivante.getByRole("radio", { name: new RegExp(DESTINO) }).check();
     await derivante.getByRole("button", { name: "Confirmar destino" }).click();
 
     await expect(derivante.getByText("Esperando que el centro de destino la apruebe")).toBeVisible();
-    await expect(derivante.getByText(DESTINO)).toBeVisible();
+    // exact: el nombre también aparece en el cartel del mapa ("Destino: …").
+    await expect(derivante.getByText(DESTINO, { exact: true })).toBeVisible();
+
+    // El recorrido del traslado en el mapa (ADR 0013). En las pruebas el servicio de
+    // rutas no responde (.env.e2e), así que va la línea recta: del HECA al Centenario
+    // hay unos 1,6 km (coordenadas publicadas por la Municipalidad de Rosario).
+    await expect(derivante.getByRole("heading", { name: "Recorrido" })).toBeVisible();
+    await expect(derivante.getByText("1,6 km en línea recta")).toBeVisible();
+    await expect(derivante.getByRole("region", { name: /Mapa del traslado/ })).toBeVisible();
   });
 
   await test.step("5. el receptor la ve entre sus entrantes y la aprueba: se reserva la cama (HU06, HU04)", async () => {

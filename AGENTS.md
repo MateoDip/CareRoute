@@ -163,7 +163,8 @@ export type SignosVitales = z.infer<typeof signosVitalesSchema>;
 
 ### 3.1 Sistema visual (clase 10)
 
-- Prohibido el CSS suelto: ni `.module.css` ni `style={...}` inline. Los colores, radios y
+- Prohibido el CSS suelto: ni `.module.css` ni `style={...}` inline (la única hoja de terceros es
+  `leaflet/dist/leaflet.css`, que necesita el mapa; ADR 0013). Los colores, radios y
   tipografía son tokens de `app/globals.css`; se usan como clases (`bg-primary`,
   `text-muted-foreground`), nunca colores sueltos (`bg-blue-700`, `#fff`).
 - Los cuatro colores del triaje (`triaje-rojo`, `-naranja`, `-amarillo`, `-verde`) se usan
@@ -224,6 +225,8 @@ components/
   marca.tsx                        logo (tokens marca-*) y franja del triaje
   cargando.tsx, indicador-navegando.tsx   aviso "Cargando…" con relojito (loading.tsx y enlaces)
   campos-camas.tsx, formulario-camas.tsx  camas por tipo de unidad (regla 7, HU05)
+  recorrido-traslado.tsx           tarjeta "Recorrido" de la ficha (servidor, con la ruta de OSRM)
+  mapa-traslado.tsx, mapa-leaflet.tsx      el mapa (Leaflet, solo en el navegador; ADR 0013)
   campo.tsx                        etiqueta + control + ayuda + error conectados (useId)
   formulario.tsx                   error arriba del formulario y botones Guardar / Cancelar
   boton-accion.tsx                 operación sin campos (aprobar, rechazar), con confirmación
@@ -238,7 +241,8 @@ lib/
   http.ts                          respuestas 400 / 403 de regla / 404 / 409 / 502
   db/                              consultas Prisma
   schemas/                         schemas de Zod (fuente de verdad de los tipos)
-  servicios/                       servicios externos
+  servicios/                       servicios externos: openai.ts (triaje), rutas.ts (OSRM)
+  distancia.ts                     distancia en línea recta y formato de km y minutos (+ .test.ts)
   formato.ts                       fechas en hora argentina y etiquetas para pantalla
   supabase-server.ts               cliente de Supabase Auth (solo servidor)
   reglas-*.ts, disponibilidad.ts, scoring-hospitales.ts   reglas puras (+ .test.ts);

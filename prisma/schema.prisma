@@ -114,6 +114,10 @@ model CentroSalud {
   nombre           String
   nivelComplejidad NivelComplejidad
   ubicacion        String
+  /// Coordenadas del centro (WGS84), para el mapa del traslado (ADR 0013). Opcionales:
+  /// un centro sin coordenadas funciona igual, solo que la ficha no muestra el mapa.
+  latitud          Float?
+  longitud         Float?
 
   usuarios               Usuario[]
   unidadesCuidados       UnidadCuidados[]

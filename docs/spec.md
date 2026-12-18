@@ -27,7 +27,7 @@ Los sustantivos que aparecen en las historias de usuario. De acá sale el modelo
 
 | Entidad | Qué representa | Se relaciona con |
 |---|---|---|
-| **CentroSalud** | Establecimiento médico con su nivel de complejidad y ubicación. | Usuario, UnidadCuidados, RecursoEspecializado, SolicitudTraslado |
+| **CentroSalud** | Establecimiento médico con su nivel de complejidad, su dirección y sus coordenadas (latitud y longitud, opcionales, para el mapa del traslado). | Usuario, UnidadCuidados, RecursoEspecializado, SolicitudTraslado |
 | **UnidadCuidados** | Área de internación (UTI, UCO, sala común, guardia) y sus camas libres. Una por tipo en cada centro. | CentroSalud, SolicitudTraslado (los pacientes que ocupan una cama) |
 | **RecursoEspecializado** | Equipamiento puntual (respirador, monitor…) y su estado operativo. | CentroSalud |
 | **SolicitudTraslado** | La derivación: vincula al centro de origen con el de destino y lleva el estado. El paciente se identifica por DNI dentro de la solicitud (no hay entidad Paciente: los datos clínicos son del episodio, no de la persona). | CentroSalud (origen y destino), UnidadCuidados (la cama reservada u ocupada, regla 7), EvaluacionTriaje, AsignacionTripulacion, RegistroBitacora |
@@ -153,6 +153,7 @@ Una pantalla de otro rol responde 404, como una solicitud de otro centro.
 | 6b. Marcar la llegada (HU07) | Botón "Marcar llegada del paciente" en "Qué sigue", con confirmación | `/solicitudes/:id` | Receptor del destino, con la solicitud `EN_CURSO` |
 | 7a. Pasar a otra unidad (regla 7) | Selector "Pasar a la unidad" y botón "Pasar a otra unidad" en "Qué sigue" | `/solicitudes/:id` | Receptor del destino, con el paciente internado (`FINALIZADA`, sin alta) |
 | 7b. Dar el alta (regla 7) | Botón "Dar de alta" en "Qué sigue", con confirmación | `/solicitudes/:id` | Ídem |
+| — | Recorrido del traslado: tarjeta "Recorrido" con la ruta prevista entre origen y destino en un mapa, la distancia y el tiempo estimado (ADR 0013) | `/solicitudes/:id` | Médico con centro, si su centro es origen o destino, una vez elegido el destino |
 | — | Corregir las camas libres de su centro (HU05) | `/camas` | Médico receptor |
 | — | Listado de solicitudes del centro, con filtro por estado | `/` | Médico con centro |
 | — | Galería del sistema visual | `/sistema` | Médico con centro |
@@ -289,6 +290,27 @@ al lado, con texto que sí llega a 7,5:1.
 **Para qué:** Avisar al centro de destino cuando el derivante lo elige (HU06).
 **Qué pasa si se cae:** Es **accesoria**: se llama **después** de asignar el destino, la asignación queda hecha igual y la respuesta es `200`. El receptor se entera por el listado (`GET /api/solicitudes?rol=destino&estado=EVALUANDO`).
 **Estado:** no implementada. Necesita la migración que agrega `telefonoNotificacion` a `CentroSalud` (ADR 0004).
+
+### 8.3 OSRM y OpenStreetMap — recorrido del traslado (implementado)
+
+**Cuáles:** los mosaicos del mapa de **OpenStreetMap** (los pide el navegador, con Leaflet) y el
+servidor de rutas **OSRM** (`GET /route/v1/driving/…`, lo llama el servidor). Sin claves. Ver
+[ADR 0013](./adr/0013-mapa-del-traslado.md).
+**Para qué:** mostrar en la ficha la ruta prevista entre el centro de origen y el de destino, con
+la distancia por calles y el tiempo estimado. A OSRM solo viajan las coordenadas de los dos
+centros: nunca datos del paciente.
+**Dónde vive:** `lib/servicios/rutas.ts` (`RUTAS_BASE_URL`, solo servidor), con timeout de 5 s. La
+ruta entre dos centros se guarda un día en la caché de Next.
+**No es:** la posición en vivo de la ambulancia. Para eso haría falta que la tripulación mande su
+GPS, y antes poder asignar la tripulación (pendiente, ADR 0002).
+
+**Qué pasa si falla** (OSRM caído, más de 5 s, sin ruta, o un centro sin coordenadas):
+
+| Situación | Esencial o accesoria | Qué hace el sistema | Qué ve el usuario |
+|---|---|---|---|
+| OSRM no responde | **Accesoria** | Calcula la distancia en línea recta entre los centros (`lib/distancia.ts`) y la ficha carga igual: la tarjeta va en su propio `<Suspense>` | "1,6 km en línea recta · no se pudo calcular la ruta por calles" y la línea recta punteada en el mapa |
+| Un centro sin coordenadas | — | No llama a OSRM | "Falta la ubicación de [centro]. El administrador la carga en Centros" |
+| Los mosaicos de OpenStreetMap no cargan | Accesoria | Nada: es el navegador | El mapa en gris; la distancia y los nombres siguen escritos al lado |
 
 ## 9. Fuera de alcance
 

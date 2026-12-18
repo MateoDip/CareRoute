@@ -12,6 +12,7 @@ import {
   estadoDeRechazo,
   estadoDeValidacion,
   mensajesEnCastellano,
+  numeroOpcionalDe,
   opcionDe,
   valoresDe,
   type EstadoFormulario,
@@ -35,6 +36,8 @@ function datosDelCentro(formData: FormData) {
       nombre: opcionDe(formData, "nombre"),
       nivelComplejidad: opcionDe(formData, "nivelComplejidad"),
       ubicacion: opcionDe(formData, "ubicacion"),
+      latitud: numeroOpcionalDe(formData, "latitud"),
+      longitud: numeroOpcionalDe(formData, "longitud"),
     },
     { errorMap: mensajesEnCastellano },
   );
