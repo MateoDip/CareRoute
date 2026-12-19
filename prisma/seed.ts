@@ -45,35 +45,43 @@ async function main() {
   // ---------------------------------------------------------------------------
   const centroOrigen = await prisma.centroSalud.upsert({
     where: { id: "centro-origen-1" },
-    update: {},
+    update: { latitud: -32.952324, longitud: -60.669799 },
     create: {
       id: "centro-origen-1",
       nombre: "Hospital de Emergencias Clemente Álvarez (HECA)",
       nivelComplejidad: "ALTA",
       ubicacion: "Pellegrini 3205",
+      // Ubicación real (datos abiertos de la Municipalidad de Rosario).
+      latitud: -32.952324,
+      longitud: -60.669799,
     },
   });
 
   const centroDestino = await prisma.centroSalud.upsert({
     where: { id: "centro-destino-1" },
-    update: {},
+    update: { latitud: -32.938148, longitud: -60.664913 },
     create: {
       id: "centro-destino-1",
       nombre: "Hospital Provincial del Centenario",
       nivelComplejidad: "ALTA",
       ubicacion: "Urquiza 3101",
+      latitud: -32.938148,
+      longitud: -60.664913,
     },
   });
 
   // Centro con UTI en cero y UCO libre: dispara "Capacidad agotada" (HU04).
   const centroSinCamas = await prisma.centroSalud.upsert({
     where: { id: "centro-sin-camas-1" },
-    update: {},
+    update: { latitud: -32.946, longitud: -60.638 },
     create: {
       id: "centro-sin-camas-1",
       nombre: "Sanatorio de Prueba Sin Camas UTI",
       nivelComplejidad: "MEDIA",
       ubicacion: "Córdoba 1000",
+      // Ficticio: un punto en su dirección inventada, en el centro de Rosario.
+      latitud: -32.946,
+      longitud: -60.638,
     },
   });
 

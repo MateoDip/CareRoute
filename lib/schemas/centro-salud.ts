@@ -4,7 +4,7 @@ import { camasPorTipoSchema } from "./unidad-cuidados";
 
 export const nivelComplejidadSchema = z.enum(["BAJA", "MEDIA", "ALTA", "CRITICA"]);
 
-/** Los datos propios de un centro: nombre, complejidad y ubicación. */
+/** Los datos propios de un centro: nombre, complejidad, ubicación y coordenadas. */
 export const datosCentroSchema = z.object({
   nombre: z
     .string()
@@ -17,6 +17,22 @@ export const datosCentroSchema = z.object({
     .trim()
     .min(5, "La ubicación necesita al menos 5 caracteres")
     .max(200, "La ubicación no puede superar los 200 caracteres"),
+  /**
+   * Coordenadas en grados decimales (WGS84), para el mapa del traslado (ADR 0013).
+   * Opcionales: `null` las borra. El mapa se muestra solo si el centro tiene las dos.
+   */
+  latitud: z
+    .number({ invalid_type_error: "Ingresá un número, ej. -32.9523" })
+    .min(-90, "La latitud va de -90 a 90")
+    .max(90, "La latitud va de -90 a 90")
+    .nullable()
+    .optional(),
+  longitud: z
+    .number({ invalid_type_error: "Ingresá un número, ej. -60.6698" })
+    .min(-180, "La longitud va de -180 a 180")
+    .max(180, "La longitud va de -180 a 180")
+    .nullable()
+    .optional(),
 });
 
 /**

@@ -91,3 +91,12 @@ export function camasDe(formData: FormData) {
     GUARDIA: numeroDe(formData, "GUARDIA"),
   };
 }
+
+/**
+ * Un número opcional del formulario (como las coordenadas de un centro): vacío →
+ * null, que en el schema significa "sin dato" y al editar lo borra; texto que no
+ * es número → NaN ("Ingresá un número"). Acepta coma decimal.
+ */
+export function numeroOpcionalDe(formData: FormData, campo: string): number | null {
+  return numeroDe(formData, campo) ?? null;
+}

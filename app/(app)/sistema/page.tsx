@@ -9,6 +9,7 @@ import {
   type SolicitudEnLista,
 } from "@/components/filtro-solicitudes";
 import { CamposCamas } from "@/components/campos-camas";
+import { MapaTraslado } from "@/components/mapa-traslado";
 import { Cargando } from "@/components/cargando";
 import { FranjaTriaje, Marca } from "@/components/marca";
 import { SinDatos } from "@/components/sin-datos";
@@ -196,6 +197,18 @@ export default async function Sistema() {
             <option value="SALA_COMUN">Sala común</option>
           </NativeSelect>
         </div>
+      </Seccion>
+
+      <Seccion titulo="Mapa del traslado">
+        <p className="text-sm text-muted-foreground">
+          Origen (círculo claro), destino (círculo lleno) y el camino. Sin ruta por calles, la línea
+          recta va punteada (ADR 0013). Ejemplo con la línea recta del HECA al Centenario.
+        </p>
+        <MapaTraslado
+          origen={{ nombre: "HECA", latitud: -32.952324, longitud: -60.669799 }}
+          destino={{ nombre: "Centenario", latitud: -32.938148, longitud: -60.664913 }}
+          puntos={null}
+        />
       </Seccion>
 
       <Seccion titulo="Camas por unidad">

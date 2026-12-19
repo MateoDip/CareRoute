@@ -57,12 +57,13 @@ const camposEvaluacion = {
 } satisfies Prisma.EvaluacionTriajeSelect;
 
 /**
- * Solo el nombre de cada centro, para que el listado y la ficha digan "desde
- * Hospital X" y no un id. Se suma en las lecturas, no en las escrituras.
+ * El nombre de cada centro, para que el listado y la ficha digan "desde Hospital
+ * X" y no un id, y sus coordenadas para el mapa del traslado (ADR 0013). Se suma
+ * en las lecturas, no en las escrituras.
  */
 const camposCentros = {
-  centroOrigen: { select: { nombre: true } },
-  centroDestino: { select: { nombre: true } },
+  centroOrigen: { select: { nombre: true, latitud: true, longitud: true } },
+  centroDestino: { select: { nombre: true, latitud: true, longitud: true } },
 } satisfies Prisma.SolicitudTrasladoSelect;
 
 /** Desde qué lado de la derivación mira el usuario. */

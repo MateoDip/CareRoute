@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { BotonAccion } from "@/components/boton-accion";
+import { Cargando } from "@/components/cargando";
 import {
   BadgeEstado,
   BadgeNivel,
   MarcaNivel,
   PasosDelTraslado,
 } from "@/components/estado-solicitud";
+import { RecorridoTraslado } from "@/components/recorrido-traslado";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { IconoVolver } from "@/components/ui/iconos";
@@ -208,6 +211,25 @@ export default async function DetalleSolicitud({ params }: Props) {
           />
         )}
       </section>
+
+      {solicitud.centroDestino && (
+        // El recorrido pide la ruta a un servicio externo: carga aparte, sin frenar la ficha.
+        <Suspense
+          fallback={
+            <Card>
+              <CardContent>
+                <Cargando texto="Calculando el recorrido…" />
+              </CardContent>
+            </Card>
+          }
+        >
+          <RecorridoTraslado
+            solicitudId={solicitud.id}
+            origen={solicitud.centroOrigen}
+            destino={solicitud.centroDestino}
+          />
+        </Suspense>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

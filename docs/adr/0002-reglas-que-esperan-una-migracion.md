@@ -80,3 +80,10 @@ propio PR y su propia migración versionada.
   - **Eventos intermedios de la bitácora** (salida de la base, llegada al origen,
     complicaciones), que dependen de asignar tripulación.
 
+## Revisión 2026-12-18
+
+- La migración `20261218120000_coordenadas_de_los_centros` agregó latitud y longitud a
+  `CentroSalud`, con el mapa del traslado en la ficha (ADR 0013).
+- Con las coordenadas ya se puede incorporar la **distancia al puntaje del ranking** (HU03):
+  queda pendiente, igual que el equipamiento requerido, la corrección del nivel de urgencia,
+  los eventos intermedios de la bitácora y la posición en vivo de la ambulancia.

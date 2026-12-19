@@ -49,6 +49,8 @@ export default async function EditarCentro({ params }: Props) {
               nombre: centro.nombre,
               nivelComplejidad: centro.nivelComplejidad,
               ubicacion: centro.ubicacion,
+              latitud: centro.latitud,
+              longitud: centro.longitud,
             }}
           />
         </CardContent>

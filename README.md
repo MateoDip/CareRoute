@@ -146,6 +146,7 @@ sesión, nunca del body, de un header ni de la query.
 | Base de datos | PostgreSQL en Supabase (São Paulo · `sa-east-1`), con RLS activado |
 | Auth | Supabase Auth con Google |
 | IA | OpenAI `gpt-4o-mini` — `lib/servicios/openai.ts` |
+| Mapas | Leaflet con mosaicos de OpenStreetMap; rutas con OSRM (`lib/servicios/rutas.ts`, ADR 0013) |
 | Tests | Vitest (reglas de dominio) y Playwright (flujo, permisos y concurrencia) |
 | Tipografía | Atkinson Hyperlegible Next, servida desde el repo (`app/fuentes/`, licencia OFL) |
 | Deploy | Vercel, con las funciones en São Paulo (`gru1`, `vercel.json`), al lado de Supabase |
@@ -174,7 +175,8 @@ lib/
   http.ts              respuestas 400 / 404 / 409 / 502
   db/                  consultas Prisma (único lugar que importa Prisma)
   schemas/             schemas de Zod
-  servicios/           servicios externos (OpenAI)
+  servicios/           servicios externos (OpenAI, rutas de OSRM)
+  distancia.ts         distancia en línea recta y formato de km y minutos (+ test)
   casos/               casos de uso: cada regla escrita una sola vez, para la API y las pantallas
   reglas-*.ts, disponibilidad.ts, scoring-hospitales.ts   reglas de negocio puras + tests
 e2e/                   pruebas de punta a punta (Playwright): flujo, panel del admin, permisos,
@@ -232,6 +234,7 @@ Variables.
 | `DIRECT_URL` | Supabase → Connect → Direct connection (puerto 5432), para migraciones |
 | `OPENAI_API_KEY` | platform.openai.com → API keys. Solo servidor, nunca `NEXT_PUBLIC_` |
 | `OPENAI_BASE_URL` | Opcional. Solo para probar el timeout (ver `docs/api.http`, clase 7) |
+| `RUTAS_BASE_URL` | Opcional. Servidor de rutas OSRM para el mapa del traslado; por defecto, el público (`router.project-osrm.org`) |
 | `SEED_EMAIL_ADMIN`, `SEED_EMAIL_DERIVANTE`, `SEED_EMAIL_RECEPTOR` | Solo local. Cuentas de Google reales a las que el seed les da cada rol, para poder entrar como ese rol |
 
 ### Pruebas

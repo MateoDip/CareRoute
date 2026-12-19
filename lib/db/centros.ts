@@ -16,6 +16,8 @@ const camposCentro = {
   nombre: true,
   ubicacion: true,
   nivelComplejidad: true,
+  latitud: true,
+  longitud: true,
 } satisfies Prisma.CentroSaludSelect;
 
 const camposUnidad = {
